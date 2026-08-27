@@ -10,9 +10,8 @@ def run_dice():
 def run_walk(size):
     position = 0
     path = [0]
-
     for _ in range(size):
-        step = random.randint(-1, 1)
+        step = random.choice([-1, 1])
         position += step
         path.append(position)
     return path
@@ -22,6 +21,7 @@ def run_wheel(options, weights):
 
 connection = sqlite3.connect('fluke.db')
 cursor = connection.cursor()
+
 connection.execute("""
     CREATE TABLE IF NOT EXISTS executions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -51,6 +51,7 @@ def saving(sim_type, sim_result):
     print(f'[{sim_type}] has been saved ! Its ID is - {execution_id} | Result - {sim_result}')
 
 print ('~~~ Fluke Simulator Starting ~~~')
+
 while(True):
     action_choice = input('Enter the type of simulator you want between the options available ~ 1 - Coin Flipping | 2 - Aleatory Walk | 3 - Dice Throwing | 4 - Weighted Wheel | 5 - All at Once | 6 - Play in a row ~ or 0 to leave --- ')
     match action_choice:
@@ -84,8 +85,8 @@ while(True):
             res = run_wheel(options, weights)[0]
             saving('Wheel', res)
         case '6':
-            row_choice = input('\nWich option do you wanna play in a row? (Only options 1, 3 and 4 are available) |->')
-            row_times = int(input('\nHow much plays do you wanna have? |->'))
+            row_choice = input('\nWich option do you wanna play in a row? (Only options 1, 3 and 4 are available) |-> ')
+            row_times = int(input('\nHow much plays do you wanna have? |-> '))
             res = []
             match row_choice:
                 case '1':
@@ -95,11 +96,13 @@ while(True):
                     res = [run_dice() for i in range(row_times)]
                     saving('Dice', res)
                 case '4':
-                    options = input('\nHow options do you wanna for the spin? |->').split(',')
-                    weights = input('\nHow will the weights be distributed among the options? |->').split(',')
+                    options = input('\nHow options do you wanna for the spin? |-> ').split(',')
+                    weights = input('\nHow will the weights be distributed among the options? |-> ').split(',')
                     weights = [float(i) for i in weights]
-                    res = [run_wheel(options, weights) for i in range(row_times)]
+                    res = [run_wheel(options, weights)[0] for i in range(row_times)]
                     saving('Wheel', res)
+                case _:
+                    print('Type a valid option')
         case '0':
             print('Leaving the Fluke ...')
             break
